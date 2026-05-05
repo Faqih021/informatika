@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerPoint Mastery: Futuristic Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-cyan: #00f2ff;
+            --neon-pink: #ff00e5;
+            --dark-bg: #050a18;
+            --card-bg: rgba(10, 20, 40, 0.9);
+            --text-color: #e0e6ed;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-cyan);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            width: 700px;
+            max-width: 95%;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+            clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+            margin: 20px;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-cyan);
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+            line-height: 1.4;
+        }
+
+        ul { list-style-type: none; padding: 0; }
+
+        li {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        li:hover {
+            background: rgba(0, 242, 255, 0.1);
+            border-color: var(--primary-cyan);
+            transform: translateX(5px);
+        }
+
+        li.selected {
+            background-color: var(--primary-cyan);
+            color: var(--dark-bg);
+            border-color: var(--primary-cyan);
+            font-weight: 700;
+            box-shadow: 0 0 15px var(--primary-cyan);
+        }
+
+        .quiz-footer {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed rgba(0, 242, 255, 0.3);
+            padding-top: 1rem;
+        }
+
+        #progress {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-pink);
+            font-size: 0.9rem;
+        }
+
+        button {
+            background-color: transparent;
+            color: var(--primary-cyan);
+            border: 1px solid var(--primary-cyan);
+            padding: 10px 25px;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-cyan);
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px var(--primary-cyan);
+        }
+
+        #result { text-align: center; display: none; }
+        .score-big { font-size: 4rem; color: var(--neon-pink); font-family: 'Orbitron'; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz-box">
+        <div id="quiz-content">
+            <h2 id="question">Memuat Data...</h2>
+            <ul id="answer-list"></ul>
+            <div class="quiz-footer">
+                <span id="progress">SOAL 1/50</span>
+                <button id="next-btn">BERIKUTNYA</button>
+            </div>
+        </div>
+
+        <div id="result">
+            <h2 style="color: var(--neon-pink);">MISI SELESAI</h2>
+            <p>Skor Akhir Anda:</p>
+            <div class="score-big" id="final-score">0</div>
+            <p id="feedback"></p>
+            <button onclick="location.reload()">REBOOT KUIS</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "Menu untuk mengatur tema atau latar belakang slide secara keseluruhan adalah...", a: "Home", b: "Design", c: "Insert", d: "View", correct: "b" },
+            { q: "Format file gambar yang mendukung transparansi adalah...", a: "JPG", b: "PNG", c: "BMP", d: "TIFF", correct: "b" },
+            { q: "Shortcut F5 digunakan untuk...", a: "Save", b: "Copy", c: "Slide Show dari awal", d: "Slide Show dari slide aktif", correct: "c" },
+            { q: "Shortcut Shift + F5 digunakan untuk...", a: "Slide Show dari slide aktif", b: "Tutup aplikasi", c: "Simpan file", d: "Tambah slide", correct: "a" },
+            { q: "Shortcut Ctrl + D dalam PowerPoint berfungsi untuk...", a: "Delete", b: "Download", c: "Duplicate", d: "Design", correct: "c" },
+            { q: "Menu untuk memasukkan SmartArt atau Chart adalah...", a: "Home", b: "Design", c: "Insert", d: "Animations", correct: "c" },
+            { q: "Kategori animasi untuk objek masuk ke dalam slide berwarna...", a: "Merah", b: "Kuning", c: "Hijau", d: "Biru", correct: "c" },
+            { q: "Kategori animasi Emphasis (penekanan) berwarna...", a: "Merah", b: "Kuning", c: "Hijau", d: "Putih", correct: "b" },
+            { q: "Kategori animasi Exit (keluar) berwarna...", a: "Merah", b: "Kuning", c: "Hijau", d: "Hitam", correct: "a" },
+            { q: "Untuk mengatur gerak antar halaman slide menggunakan menu...", a: "Animations", b: "Transitions", c: "Design", d: "Review", correct: "b" },
+            { q: "Untuk melubangi bentuk menggunakan teks, kita menggunakan fitur...", a: "Union", b: "Subtract", c: "Combine", d: "Fragment", correct: "b" },
+            { q: "Fitur untuk mengambil contoh warna dari gambar lain adalah...", a: "Color Picker", b: "Eyedropper", c: "Paint Bucket", d: "Shadow", correct: "b" },
+            { q: "Prinsip teks putih di atas latar gelap disebut...", a: "Gradasi", b: "Transparansi", c: "Kontras", d: "Saturasi", correct: "c" },
+            { q: "Panel untuk melihat antrean semua animasi di slide adalah...", a: "Format Pane", b: "Selection Pane", c: "Animation Pane", d: "Notes Pane", correct: "c" },
+            { q: "Shortcut Ctrl + S berfungsi untuk...", a: "Select All", b: "Save", c: "Search", d: "Slide", correct: "b" },
+            { q: "Shortcut Ctrl + Z berfungsi untuk...", a: "Undo", b: "Redo", c: "Copy", d: "Cut", correct: "a" },
+            { q: "Shortcut Ctrl + M berfungsi untuk...", a: "Move", b: "Minimize", c: "New Slide", d: "Menu", correct: "c" },
+            { q: "Fitur 'After' pada Advance Slide dinonaktifkan agar...", b: "Slide tidak berpindah otomatis", a: "Slide bergerak cepat", c: "Suara hilang", d: "Warna berubah", correct: "b" },
+            { q: "Teknik memasukkan gambar ke dalam huruf disebut...", a: "Gradient", b: "Outline", c: "Text Picture Fill", d: "Glow", correct: "c" },
+            { q: "Langkah awal membuat efek 3D Out of Frame adalah...", a: "Hapus teks", b: "Duplikasi gambar", c: "Ubah font", d: "Hapus slide", correct: "b" },
+            { q: "Fungsi 'Remove Background' adalah...", a: "Mencerahkan gambar", b: "Memisahkan objek dari latar", c: "Memutar gambar", d: "Mengaburkan gambar", correct: "b" },
+            { q: "Menu View -> Slide Master digunakan untuk...", a: "Edit video", b: "Setting template global", c: "Cetak dokumen", d: "Beri animasi", correct: "b" },
+            { q: "Shortcut Ctrl + G digunakan untuk...", a: "Go to", b: "Gridlines", c: "Group", d: "Gradient", correct: "c" },
+            { q: "Shortcut Ctrl + Shift + G digunakan untuk...", a: "Ungroup", b: "Global", c: "Grid", d: "Glow", correct: "a" },
+            { q: "Transisi canggih untuk gerak objek antar slide yang mulus adalah...", a: "Push", b: "Wipe", c: "Morph", d: "Fade", correct: "c" },
+            { q: "Animasi yang membuat objek bergerak mengikuti jalur buatan sendiri adalah...", a: "Spin", b: "Custom Path", c: "Fly In", d: "Pulse", correct: "b" },
+            { q: "Format gambar JPG tidak mendukung transparansi karena...", a: "Terlalu kecil", b: "Memiliki latar padat", c: "Warna terbatas", d: "Rusak", correct: "b" },
+            { q: "Pemicu 'With Previous' pada animasi berarti...", a: "Jalan saat diklik", b: "Jalan bersama animasi sebelumnya", c: "Jalan paling akhir", d: "Berhenti", correct: "b" },
+            { q: "Pengaturan orientasi Portrait/Landscape ada di menu...", a: "Home", b: "Insert", c: "Design", d: "Review", correct: "c" },
+            { q: "Shortcut Ctrl + N berfungsi untuk...", a: "Next", b: "New Presentation", c: "Normal View", d: "Notes", correct: "b" },
+            { q: "Fungsi 'Slide Sorter' adalah...", a: "Edit teks", b: "Melihat semua slide sebagai thumbnail", c: "Hapus file", d: "Putar lagu", correct: "b" },
+            { q: "Notes di bawah slide berfungsi untuk...", a: "Catatan presenter", b: "Beri judul", c: "Hiasan", d: "Cek ejaan", correct: "a" },
+            { q: "Eyedropper ditemukan di menu pengaturan...", a: "Animations", b: "Transitions", c: "Shape Fill / Font Color", d: "Review", correct: "c" },
+            { q: "Merge Shapes: Union berarti...", a: "Memotong", b: "Menyatukan", c: "Menghapus", d: "Menduplikasi", correct: "b" },
+            { q: "Duration pada animasi mengatur...", a: "Waktu mulai", b: "Kecepatan gerakan", c: "Warna", d: "Jarak", correct: "b" },
+            { q: "Delay pada animasi mengatur...", a: "Waktu tunggu sebelum mulai", b: "Kecepatan", c: "Volume", d: "Tebal garis", correct: "a" },
+            { q: "Gridlines membantu kita untuk...", a: "Mewarnai", b: "Merapikan posisi objek secara presisi", c: "Mencari gambar", d: "Hapus slide", correct: "b" },
+            { q: "Simbol bintang hijau pada tab Animations adalah...", a: "Entrance", b: "Emphasis", c: "Exit", d: "Path", correct: "a" },
+            { q: "Shortcut Ctrl + P digunakan untuk...", a: "Paste", b: "Print", c: "Power", d: "Point", correct: "b" },
+            { q: "Save As (F12) digunakan jika ingin...", a: "Hapus file", b: "Simpan dengan nama/format berbeda", c: "Copy teks", d: "Print", correct: "b" },
+            { q: "Kontras yang buruk adalah...", a: "Hitam di atas putih", b: "Kuning di atas putih", c: "Putih di atas biru tua", d: "Hitam di atas kuning", correct: "b" },
+            { q: "Video dan Audio dimasukkan melalui menu...", a: "Home", b: "Insert", c: "Review", d: "View", correct: "b" },
+            { q: "Shortcut Ctrl + X berfungsi untuk...", a: "Copy", b: "Cut", c: "Undo", d: "Exit", correct: "b" },
+            { q: "Shortcut Ctrl + V berfungsi untuk...", a: "View", b: "Paste", c: "Video", d: "Version", correct: "b" },
+            { q: "Format slide default PowerPoint 2016 ke atas adalah...", a: "4:3", b: "16:9", c: "1:1", d: "9:16", correct: "b" },
+            { q: "Fitur untuk mengecek ejaan bahasa adalah...", a: "Translate", b: "Spelling", c: "Thesaurus", d: "Compare", correct: "b" },
+            { q: "Animasi 'Pulse' dan 'Teeter' termasuk kategori...", a: "Entrance", b: "Emphasis", c: "Exit", d: "Path", correct: "b" },
+            { q: "Untuk memutar objek secara bebas, kita menarik...", a: "Sudut kotak", b: "Rotation Handle (panah melingkar)", c: "Garis pinggir", d: "Tengah objek", correct: "b" },
+            { q: "Menu untuk memberikan password pada file adalah...", a: "Insert", b: "Design", c: "File -> Info", d: "View", correct: "c" },
+            { q: "Tombol ESC pada keyboard saat Slide Show berfungsi untuk...", a: "Lanjut", b: "Keluar dari Slide Show", c: "Hapus", d: "Restart", correct: "b" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let selected = null;
+
+        const qEl = document.getElementById('question');
+        const listEl = document.getElementById('answer-list');
+        const progEl = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const resultDiv = document.getElementById('result');
+        const scoreEl = document.getElementById('final-score');
+
+        function loadQuestion() {
+            selected = null;
+            const data = quizData[currentIdx];
+            qEl.innerText = `${currentIdx + 1}. ${data.q}`;
+            progEl.innerText = `SOAL ${currentIdx + 1}/${quizData.length}`;
+            
+            listEl.innerHTML = `
+                <li onclick="pick('a', this)">A. ${data.a}</li>
+                <li onclick="pick('b', this)">B. ${data.b}</li>
+                <li onclick="pick('c', this)">C. ${data.c}</li>
+                <li onclick="pick('d', this)">D. ${data.d}</li>
+            `;
+        }
+
+        function pick(val, el) {
+            selected = val;
+            document.querySelectorAll('li').forEach(li => li.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (!selected) return alert("Pilih jawaban dulu, Agent!");
+            
+            if (selected === quizData[currentIdx].correct) score++;
+            
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            quizContent.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreEl.innerText = score * 2; // Nilai max 100
+            document.getElementById('feedback').innerText = score > 40 ? "Luar biasa, Anda Master PowerPoint!" : "Terus berlatih, Agent!";
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
