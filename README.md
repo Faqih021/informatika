@@ -1,0 +1,2 @@
+# informatika
+kuis by qih
